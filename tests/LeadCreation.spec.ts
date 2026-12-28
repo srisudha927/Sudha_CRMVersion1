@@ -4,13 +4,32 @@ async function findLocator(page: Page, selector: string, timeout = 120000): Prom
   const deadline = Date.now() + timeout;
 
   while (Date.now() < deadline) {
-    const candidates = [page.locator(selector), ...page.frames().map((frame) => frame.locator(selector))];
-    for (const candidate of candidates) {
-      if (await candidate.count()) {
-        return candidate.first();
+    if (page.isClosed()) {
+      throw new Error(`Cannot find "${selector}" because the page was closed`);
+    }
+
+    const pageCandidate = page.locator(selector);
+    if (await pageCandidate.count()) {
+      return pageCandidate.first();
+    }
+
+    for (const frame of page.frames()) {
+      if (frame.isDetached()) {
+        continue;
+      }
+
+      const candidate = frame.locator(selector);
+      try {
+        if (await candidate.count()) {
+          return candidate.first();
+        }
+      } catch (error) {
+        if (!frame.isDetached()) {
+          throw error;
+        }
       }
     }
-    await page.waitForTimeout(1000);
+    await new Promise((resolve) => setTimeout(resolve, 250));
   }
 
   return page.locator(selector);
@@ -19,17 +38,17 @@ async function findLocator(page: Page, selector: string, timeout = 120000): Prom
 test('Lead creation', async ({ page }) => {
   test.setTimeout(180000);
 
-  await page.goto('https://orgd24160c4.crm8.dynamics.com/');
+  await page.goto('https://orge6b5db65.crm8.dynamics.com//');
 
   const username = page.locator('input[name="loginfmt"]');
   await username.waitFor({ state: 'visible', timeout: 30000 }).catch(() => undefined);
   if (await username.isVisible().catch(() => false)) {
-    await username.fill('sudhap@sudhadynamicstech.onmicrosoft.com');
+    await username.fill('sudhap@pmk938.onmicrosoft.com');
     await page.getByRole('button', { name: 'Next' }).click();
 
     const password = page.locator('input[name="passwd"]');
     await expect(password).toBeVisible({ timeout: 30000 });
-    await password.fill('sudhatrail@9$');
+    await password.fill('Murali@9$');
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   }
 
@@ -61,22 +80,22 @@ test('Lead creation', async ({ page }) => {
   await expect(topic).toBeVisible({ timeout: 120000 });
   await topic.fill('Automation Lead');
 
-  const firstName = await findLocator(page, 'input[aria-label="First Name"]', 30000);
+  const firstName = await findLocator(page, 'input[aria-label="First Name"]', 3000);
   if (await firstName.isVisible().catch(() => false)) {
     await firstName.fill('Automation');
   }
 
-  const lastName = await findLocator(page, 'input[aria-label="Last Name"]', 30000);
+  const lastName = await findLocator(page, 'input[aria-label="Last Name"]', 3000);
   if (await lastName.isVisible().catch(() => false)) {
     await lastName.fill('Lead');
   }
 
-  const jobTitle = await findLocator(page, 'input[aria-label="Job Title"]', 30000);
+  const jobTitle = await findLocator(page, 'input[aria-label="Job Title"]', 3000);
   if (await jobTitle.isVisible().catch(() => false)) {
     await jobTitle.fill('Test Manager');
   }
 
-  const email = await findLocator(page, 'input[aria-label="Email"]', 30000);
+  const email = await findLocator(page, 'input[aria-label="Email"]', 3000);
   if (await email.isVisible().catch(() => false)) {
     await email.fill('automation.lead@example.com');
   }
@@ -87,4 +106,5 @@ test('Lead creation', async ({ page }) => {
 
   await expect(page.getByText('Saved', { exact: false }).first()).toBeVisible({ timeout: 30000 });
   console.log('Lead created and saved successfully');
+ // consol
 });

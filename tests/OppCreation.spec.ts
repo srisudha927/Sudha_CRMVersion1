@@ -3,16 +3,16 @@ import { test, expect } from '@playwright/test';
 test('Opportunity creation', async ({ page }) => {
   test.setTimeout(120000);
 
-  await page.goto('https://orgd24160c4.crm8.dynamics.com/');
+  await page.goto('https://orge6b5db65.crm8.dynamics.com/');
   const username = page.locator('input[name="loginfmt"]');
   await username.waitFor({ state: 'visible', timeout: 30000 }).catch(() => undefined);
   if (await username.isVisible().catch(() => false)) {
-    await username.fill('sudhap@sudhadynamicstech.onmicrosoft.com');
+    await username.fill('sudhap@pmk938.onmicrosoft.com');
     await page.getByRole('button', { name: 'Next' }).click();
 
     const pwd = page.locator('input[name="passwd"]');
     await expect(pwd).toBeVisible({ timeout: 30000 });
-    await pwd.fill('sudhatrail@9$');
+    await pwd.fill('Murali@9$');
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   }
 
@@ -23,7 +23,7 @@ test('Opportunity creation', async ({ page }) => {
   }
 
   await page.goto(
-    'https://orgd24160c4.crm8.dynamics.com/main.aspx?appid=be084f74-f1d5-f111-84ea-002248d6232d&pagetype=entitylist&etn=opportunity'
+    'https://orge6b5db65.crm8.dynamics.com/main.aspx?appid=be084f74-f1d5-f111-84ea-002248d6232d&pagetype=entitylist&etn=opportunity'
   );
 
   const newOpportunity = page.getByRole('menuitem', { name: /New/, exact: false }).first();
