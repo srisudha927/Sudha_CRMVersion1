@@ -107,4 +107,5 @@ test('Lead creation', async ({ page }) => {
   await expect(page.getByText('Saved', { exact: false }).first()).toBeVisible({ timeout: 30000 });
   console.log('Lead created and saved successfully');
  // consol
+ //console2
 });
